@@ -1,0 +1,258 @@
+---
+import Layout from './Layout.astro';
+import type { Recipe } from '../types';
+import { formatTime, getDifficultyLabel } from '../lib/utils';
+
+interface Props {
+  recipe: Recipe;
+}
+
+const { recipe } = Astro.props;
+---
+
+<Layout title={recipe.metaTitle} description={recipe.metaDescription} image={recipe.image.filename}>
+  <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Recipe Header -->
+    <header class="mb-8">
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+        {recipe.label}
+      </h1>
+      <p class="text-xl text-gray-600 dark:text-gray-300 mb-6">
+        {recipe.headline}
+      </p>
+      
+      <!-- Recipe Meta Info -->
+      <div class="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Prep: {formatTime(recipe.recipe.prep_time_in_minutes)}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+          </svg>
+          <span>Cook: {formatTime(recipe.recipe.cook_time_in_minutes)}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span>Servings: {recipe.recipe.yield_by_servings}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Difficulty: {getDifficultyLabel(recipe.recipe.difficulty)}</span>
+        </div>
+      </div>
+
+      <!-- Dietary Tags -->
+      {(recipe.recipe.is_vegan || recipe.recipe.is_vegetarian || recipe.recipe.is_gluten_free || recipe.recipe.is_dairy_free) && (
+        <div class="flex flex-wrap gap-2 mt-4">
+          {recipe.recipe.is_vegan && (
+            <span class="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 rounded-full text-sm font-medium">
+              Vegan
+            </span>
+          )}
+          {recipe.recipe.is_vegetarian && (
+            <span class="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 rounded-full text-sm font-medium">
+              Vegetarian
+            </span>
+          )}
+          {recipe.recipe.is_gluten_free && (
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full text-sm font-medium">
+              Gluten Free
+            </span>
+          )}
+          {recipe.recipe.is_dairy_free && (
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 rounded-full text-sm font-medium">
+              Dairy Free
+            </span>
+          )}
+        </div>
+      )}
+    </header>
+
+    <!-- Recipe Image -->
+    {recipe.image && (
+      <div class="mb-8 rounded-xl overflow-hidden">
+        <img 
+          src={recipe.image.filename} 
+          alt={recipe.image.alt}
+          width={recipe.image.width}
+          height={recipe.image.height}
+          class="w-full h-auto object-cover"
+        />
+      </div>
+    )}
+
+    <!-- Recipe Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Main Content -->
+      <div class="lg:col-span-2 space-y-8">
+        <!-- TLDR -->
+        {recipe.tldr && (
+          <section class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Quick Overview</h2>
+            <div class="prose dark:prose-invert max-w-none" set:html={recipe.tldr} />
+          </section>
+        )}
+
+        <!-- Ingredients -->
+        <section>
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Ingredients</h2>
+          {recipe.recipe.ingredients.map((group) => (
+            <div class="mb-6">
+              <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">{group.group}</h3>
+              <ul class="space-y-2">
+                {group.items.map((item) => (
+                  <li class="flex items-start gap-2">
+                    <svg class="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                    <span class="text-gray-700 dark:text-gray-300">{item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <!-- Instructions -->
+        <section>
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Instructions</h2>
+          <ol class="space-y-6">
+            {recipe.recipe.instructions.map((instruction, index) => (
+              <li class="flex gap-4">
+                <span class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+                  {index + 1}
+                </span>
+                <div class="flex-1">
+                  <h3 class="font-semibold text-gray-900 dark:text-white mb-2">{instruction.name}</h3>
+                  <p class="text-gray-700 dark:text-gray-300">{instruction.text}</p>
+                  {instruction.image && (
+                    <img 
+                      src={instruction.image.filename} 
+                      alt={instruction.image.alt}
+                      class="mt-4 rounded-lg w-full h-auto"
+                    />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <!-- Paragraphs/Content -->
+        {recipe.paragraphs && recipe.paragraphs.length > 0 && (
+          <section class="prose dark:prose-invert max-w-none">
+            {recipe.paragraphs.map((para) => (
+              <div>
+                {para.headline && <h3>{para.headline}</h3>}
+                {para.content && <div set:html={para.content} />}
+                {para.note && (
+                  <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 p-4 my-4">
+                    <h4 class="font-semibold text-blue-900 dark:text-blue-200 mb-2">{para.note.label}</h4>
+                    <div set:html={para.note.content} />
+                  </div>
+                )}
+                {para.image && (
+                  <img 
+                    src={para.image.filename} 
+                    alt={para.image.alt}
+                    class="rounded-lg w-full h-auto my-4"
+                  />
+                )}
+              </div>
+            ))}
+          </section>
+        )}
+
+        <!-- FAQs -->
+        {recipe.faqs && recipe.faqs.length > 0 && (
+          <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Frequently Asked Questions</h2>
+            <div class="space-y-4">
+              {recipe.faqs.map((faq) => (
+                <details class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                  <summary class="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                    {faq.question}
+                  </summary>
+                  <div class="mt-2 text-gray-700 dark:text-gray-300 prose dark:prose-invert" set:html={faq.answer} />
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <!-- Sidebar -->
+      <div class="lg:col-span-1">
+        <div class="sticky top-8 space-y-6">
+          <!-- Nutrition Facts -->
+          <div class="bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-900 dark:border-gray-700 p-6">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 border-b-8 border-gray-900 dark:border-gray-700 pb-2">
+              Nutrition Facts
+            </h3>
+            <div class="space-y-2">
+              <div class="flex justify-between border-b border-gray-300 dark:border-gray-600 py-2">
+                <span class="font-semibold">Calories</span>
+                <span>{recipe.recipe.nutrition.calories}</span>
+              </div>
+              <div class="flex justify-between border-b border-gray-300 dark:border-gray-600 py-2">
+                <span class="font-semibold">Protein</span>
+                <span>{recipe.recipe.nutrition.protein}g</span>
+              </div>
+              <div class="flex justify-between border-b border-gray-300 dark:border-gray-600 py-2">
+                <span class="font-semibold">Carbs</span>
+                <span>{recipe.recipe.nutrition.carbs}g</span>
+              </div>
+              <div class="flex justify-between py-2">
+                <span class="font-semibold">Fat</span>
+                <span>{recipe.recipe.nutrition.fat}g</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Equipment -->
+          {recipe.recipe.equipments && recipe.recipe.equipments.length > 0 && (
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+              <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-3">Equipment Needed</h3>
+              <ul class="space-y-2">
+                {recipe.recipe.equipments.map((equipment) => (
+                  <li class="flex items-start gap-2">
+                    <svg class="w-5 h-5 text-gray-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="text-gray-700 dark:text-gray-300">{equipment.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <!-- Allergies -->
+          {recipe.recipe.allergies && recipe.recipe.allergies.length > 0 && (
+            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
+              <h3 class="text-lg font-bold text-red-900 dark:text-red-200 mb-3">Allergen Information</h3>
+              <ul class="space-y-2">
+                {recipe.recipe.allergies.map((allergy) => (
+                  <li class="flex items-start gap-2">
+                    <svg class="w-5 h-5 text-red-500 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    <span class="text-red-800 dark:text-red-300">{allergy.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </article>
+</Layout>
+

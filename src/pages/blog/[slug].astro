@@ -1,0 +1,446 @@
+---
+import RecipeLayout from '../../layouts/RecipeLayout.astro';
+import SEO from '../../components/SEO.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PinterestPins from '../../components/PinterestPins.astro';
+
+const { slug } = Astro.params;
+
+// Fetch article from API
+let article = null;
+let error = null;
+
+try {
+  const response = await fetch(`http://localhost:4321/api/articles?slug=${slug}`);
+  if (response.ok) {
+    const data = await response.json();
+    article = data.article;
+  } else if (response.status === 404) {
+    error = 'Article not found';
+  } else {
+    error = 'Failed to load article';
+  }
+} catch (err) {
+  error = 'Error connecting to server';
+  console.error('API Error:', err);
+}
+
+// If article not found, return 404
+if (!article && error === 'Article not found') {
+  return Astro.response.status = 404;
+}
+
+// Format date
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+};
+
+// Calculate reading time
+const calculateReadingTime = (content: string) => {
+  const wordsPerMinute = 200;
+  const wordCount = content.split(/\s+/).length;
+  return Math.ceil(wordCount / wordsPerMinute);
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {article ? (
+    <SEO
+      title={article.seo_title || article.title}
+      description={article.seo_description || article.excerpt}
+      image={article.image_url}
+      type={article.is_recipe ? 'recipe' : 'article'}
+    />
+  ) : (
+    <SEO
+      title="Article Not Found"
+      description="The article you're looking for doesn't exist"
+      type="website"
+    />
+  )}
+</head>
+<body>
+  <Header />
+
+  <main class="article-container">
+    {error ? (
+      <div class="error-section">
+        <div class="container">
+          <h1>Oops! {error}</h1>
+          <p>The article you're looking for doesn't exist or has been removed.</p>
+          <a href="/blog" class="btn btn-primary">Back to All Recipes</a>
+        </div>
+      </div>
+    ) : article ? (
+      <>
+        <!-- Article Header -->
+        <header class="article-header">
+          <div class="container">
+            <div class="breadcrumb">
+              <a href="/">Home</a>
+              <span>/</span>
+              <a href="/blog">Recipes</a>
+              <span>/</span>
+              <span>{article.title}</span>
+            </div>
+
+            <h1 class="article-title">{article.title}</h1>
+            <p class="article-excerpt">{article.excerpt}</p>
+
+            <div class="article-meta">
+              <div class="meta-item">
+                <span class="label">By</span>
+                <a href={`/authors/${article.author?.slug}`} class="author-link">
+                  {article.author?.name || 'Anonymous'}
+                </a>
+              </div>
+              <div class="meta-item">
+                <span class="label">Published</span>
+                <time>{formatDate(article.created_at)}</time>
+              </div>
+              <div class="meta-item">
+                <span class="label">Reading Time</span>
+                <span>{calculateReadingTime(article.content)} min read</span>
+              </div>
+              {article.category && (
+                <div class="meta-item">
+                  <span class="label">Category</span>
+                  <a href={`/categories/${article.category.slug}`} class="category-link">
+                    {article.category.label}
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {article.image_url && (
+            <div class="article-image">
+              <img 
+                src={article.image_url} 
+                alt={article.image_alt || article.title}
+                loading="lazy"
+              />
+            </div>
+          )}
+        </header>
+
+        <!-- Article Content -->
+        <article class="article-content">
+          <div class="container">
+            <div class="content-wrapper">
+              <!-- Main Content -->
+              <div class="main-content">
+                <div class="content-text" set:html={article.content} />
+              </div>
+
+              <!-- Sidebar -->
+              <aside class="sidebar">
+                <!-- Pinterest Pins -->
+                {article.pins && article.pins.length > 0 && (
+                  <div class="sidebar-section">
+                    <h3>Save This Recipe</h3>
+                    <PinterestPins pins={article.pins} />
+                  </div>
+                )}
+
+                <!-- Tags -->
+                {article.tags && article.tags.length > 0 && (
+                  <div class="sidebar-section">
+                    <h3>Tags</h3>
+                    <div class="tags-list">
+                      {article.tags.map((tag) => (
+                        <a href={`/tags/${tag.slug}`} class="tag">
+                          #{tag.name}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <!-- Share -->
+                <div class="sidebar-section">
+                  <h3>Share</h3>
+                  <div class="share-buttons">
+                    <a href={`https://www.pinterest.com/pin/create/button/?url=${Astro.url}&media=${article.image_url}`} target="_blank" class="share-btn pinterest" title="Share on Pinterest">
+                      📌 Pinterest
+                    </a>
+                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${Astro.url}`} target="_blank" class="share-btn facebook" title="Share on Facebook">
+                      👍 Facebook
+                    </a>
+                    <a href={`https://twitter.com/intent/tweet?url=${Astro.url}&text=${article.title}`} target="_blank" class="share-btn twitter" title="Share on Twitter">
+                      🐦 Twitter
+                    </a>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </article>
+
+        <!-- Back to Recipes -->
+        <section class="back-section">
+          <div class="container">
+            <a href="/blog" class="btn btn-secondary">← Back to All Recipes</a>
+          </div>
+        </section>
+      </>
+    ) : null}
+  </main>
+
+  <Footer />
+</body>
+</html>
+
+<style>
+  .article-container {
+    min-height: 100vh;
+  }
+
+  .error-section {
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+
+  .error-section h1 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .error-section p {
+    color: #6b7280;
+    margin-bottom: 2rem;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    color: #6b7280;
+  }
+
+  .breadcrumb a {
+    color: #667eea;
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .article-header {
+    padding: 3rem 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .article-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .article-excerpt {
+    font-size: 1.1rem;
+    color: #6b7280;
+    margin-bottom: 2rem;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .meta-item .label {
+    font-size: 0.85rem;
+    color: #9ca3af;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .author-link,
+  .category-link {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .author-link:hover,
+  .category-link:hover {
+    text-decoration: underline;
+  }
+
+  .article-image {
+    margin-top: 2rem;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .article-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .article-content {
+    padding: 3rem 0;
+  }
+
+  .content-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 3rem;
+  }
+
+  .main-content {
+    min-width: 0;
+  }
+
+  .content-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #374151;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .sidebar-section {
+    background: #f9fafb;
+    padding: 1.5rem;
+    border-radius: 12px;
+  }
+
+  .sidebar-section h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #667eea;
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+  }
+
+  .tag:hover {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+  }
+
+  .share-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .share-btn {
+    display: block;
+    padding: 0.75rem;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    color: #374151;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .share-btn:hover {
+    background: #f3f4f6;
+    border-color: #667eea;
+  }
+
+  .back-section {
+    padding: 3rem 0;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: #667eea;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #5568d3;
+  }
+
+  .btn-secondary {
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+  }
+
+  .btn-secondary:hover {
+    background: #667eea;
+    color: white;
+  }
+
+  @media (max-width: 768px) {
+    .content-wrapper {
+      grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+      order: -1;
+    }
+
+    .article-meta {
+      flex-direction: column;
+      gap: 1rem;
+    }
+  }
+</style>

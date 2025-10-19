@@ -1,0 +1,318 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SEO from '../../components/SEO.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+// Get query parameters
+const { searchParams } = new URL(Astro.request.url);
+const page = parseInt(searchParams.get('page') || '1');
+const category = searchParams.get('category');
+const search = searchParams.get('q');
+
+// Build API URL with filters
+const apiUrl = new URL('http://localhost:4321/api/articles');
+apiUrl.searchParams.set('page', page.toString());
+apiUrl.searchParams.set('limit', '12');
+if (category) apiUrl.searchParams.set('category', category);
+if (search) apiUrl.searchParams.set('search', search);
+
+// Fetch articles from API
+let articles = [];
+let totalPages = 1;
+let error = null;
+
+try {
+  const response = await fetch(apiUrl.toString());
+  if (response.ok) {
+    const data = await response.json();
+    articles = data.articles || [];
+    totalPages = data.totalPages || 1;
+  } else {
+    error = 'Failed to load articles';
+  }
+} catch (err) {
+  error = 'Error connecting to server';
+  console.error('API Error:', err);
+}
+
+const pageTitle = search 
+  ? `Search Results for "${search}" - Freecipies`
+  : category
+  ? `${category} Recipes - Freecipies`
+  : 'All Recipes - Freecipies';
+
+const pageDescription = search
+  ? `Search results for "${search}" on Freecipies`
+  : category
+  ? `Browse all ${category} recipes on Freecipies`
+  : 'Browse all recipes on Freecipies';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <SEO
+    title={pageTitle}
+    description={pageDescription}
+    type="website"
+  />
+</head>
+<body>
+  <Header />
+
+  <main class="blog-container">
+    <!-- Page Header -->
+    <section class="page-header">
+      <div class="container">
+        <h1>
+          {search ? `Search Results for "${search}"` : category ? `${category} Recipes` : 'All Recipes'}
+        </h1>
+        <p class="subtitle">
+          {search 
+            ? `Found ${articles.length} recipe${articles.length !== 1 ? 's' : ''}`
+            : category
+            ? `Explore our collection of ${category} recipes`
+            : 'Browse all our delicious recipes'}
+        </p>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="filters-section">
+      <div class="container">
+        <div class="filters">
+          <a href="/blog" class={`filter-btn ${!category && !search ? 'active' : ''}`}>
+            All Recipes
+          </a>
+          <a href="/blog?category=weeknight-dinners" class={`filter-btn ${category === 'weeknight-dinners' ? 'active' : ''}`}>
+            Weeknight Dinners
+          </a>
+          <a href="/blog?category=vegetarian" class={`filter-btn ${category === 'vegetarian' ? 'active' : ''}`}>
+            Vegetarian
+          </a>
+          <a href="/blog?category=comfort-food" class={`filter-btn ${category === 'comfort-food' ? 'active' : ''}`}>
+            Comfort Food
+          </a>
+          <a href="/blog?category=healthy" class={`filter-btn ${category === 'healthy' ? 'active' : ''}`}>
+            Healthy
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Articles Grid -->
+    <section class="articles-section">
+      <div class="container">
+        {error ? (
+          <div class="error-message">
+            <p>{error}</p>
+            <p>Please try again later.</p>
+          </div>
+        ) : articles.length === 0 ? (
+          <div class="no-results">
+            <p>No recipes found. Try adjusting your search or filters.</p>
+            <a href="/blog" class="btn btn-primary">View All Recipes</a>
+          </div>
+        ) : (
+          <>
+            <div class="articles-grid">
+              {articles.map((article) => (
+                <RecipeCard article={article} />
+              ))}
+            </div>
+
+            <!-- Pagination -->
+            {totalPages > 1 && (
+              <div class="pagination">
+                {page > 1 && (
+                  <a href={`/blog?page=${page - 1}${category ? `&category=${category}` : ''}${search ? `&q=${search}` : ''}`} class="pagination-btn">
+                    ← Previous
+                  </a>
+                )}
+                
+                <div class="page-info">
+                  Page {page} of {totalPages}
+                </div>
+
+                {page < totalPages && (
+                  <a href={`/blog?page=${page + 1}${category ? `&category=${category}` : ''}${search ? `&q=${search}` : ''}`} class="pagination-btn">
+                    Next →
+                  </a>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</body>
+</html>
+
+<style>
+  .blog-container {
+    min-height: 100vh;
+  }
+
+  .page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+
+  .page-header h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .page-header .subtitle {
+    font-size: 1.1rem;
+    opacity: 0.95;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .filters-section {
+    padding: 2rem 0;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f9fafb;
+  }
+
+  .filters {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .filter-btn {
+    padding: 0.5rem 1.5rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    background: white;
+    color: #374151;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .filter-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
+  }
+
+  .filter-btn.active {
+    background: #667eea;
+    border-color: #667eea;
+    color: white;
+  }
+
+  .articles-section {
+    padding: 3rem 0;
+  }
+
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .error-message,
+  .no-results {
+    text-align: center;
+    padding: 3rem;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #991b1b;
+  }
+
+  .no-results p {
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: #667eea;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #5568d3;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem;
+  }
+
+  .pagination-btn {
+    padding: 0.75rem 1.5rem;
+    border: 2px solid #667eea;
+    border-radius: 8px;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .pagination-btn:hover {
+    background: #667eea;
+    color: white;
+  }
+
+  .page-info {
+    color: #6b7280;
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    .page-header {
+      padding: 2rem 1rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.75rem;
+    }
+
+    .articles-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filters {
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.4rem 1rem;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+

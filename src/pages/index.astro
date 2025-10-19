@@ -1,0 +1,361 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SEO from '../components/SEO.astro';
+
+const siteTitle = "Easy and Quick Recipes for Everyone - Freecipies";
+const siteDescription = "Discover delicious, easy-to-follow recipes with everyday ingredients. From quick weeknight dinners to impressive desserts, Freecipies makes cooking fun and accessible!";
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <SEO
+    title={siteTitle}
+    description={siteDescription}
+    type="website"
+  />
+</head>
+<body>
+  <Header />
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-container">
+        <h1 class="hero-title">SIMPLE RECIPES PERFECT FOR FAMILIES</h1>
+        <p class="hero-subtitle">
+          Welcome to Freecipies 👩‍🍳! <strong>Quick, easy, and tasty meals for everyone</strong>. 
+          Don't worry about the hassle: find simple recipes, everyday ingredients, and the joy of 
+          affordable homemade food. From milkshakes to fries, tagines, omelets, macarons, and couscous... 
+          Whether you're a fan of a Thermomix or prefer the hands-on approach, Freecipies makes cooking 
+          fun and accessible!
+        </p>
+      </div>
+    </section>
+
+    <!-- Popular Categories -->
+    <section class="categories-section">
+      <div class="section-container">
+        <div class="section-header">
+          <h2>POPULAR CATEGORIES</h2>
+          <a href="/categories" class="view-all-btn" title="All categories" aria-label="View all categories">
+            →
+          </a>
+        </div>
+        
+        <div class="categories-grid">
+          <a href="/categories/weeknight-dinners" class="category-card">
+            <div class="category-image">
+              <span class="category-count">45</span>
+            </div>
+            <h3>Weeknight Dinners</h3>
+          </a>
+          <a href="/categories/vegetarian" class="category-card">
+            <div class="category-image">
+              <span class="category-count">38</span>
+            </div>
+            <h3>Vegetarian</h3>
+          </a>
+          <a href="/categories/comfort-food" class="category-card">
+            <div class="category-image">
+              <span class="category-count">52</span>
+            </div>
+            <h3>Comfort Food</h3>
+          </a>
+          <a href="/categories/30-minute-meals" class="category-card">
+            <div class="category-image">
+              <span class="category-count">41</span>
+            </div>
+            <h3>30-Minute Meals</h3>
+          </a>
+          <a href="/categories/baking" class="category-card">
+            <div class="category-image">
+              <span class="category-count">67</span>
+            </div>
+            <h3>Baking</h3>
+          </a>
+          <a href="/categories/healthy-dinners" class="category-card">
+            <div class="category-image">
+              <span class="category-count">33</span>
+            </div>
+            <h3>Healthy Dinners</h3>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newly Added Recipes -->
+    <section class="recipes-section">
+      <div class="section-container">
+        <div class="section-header">
+          <h2>NEWLY ADDED RECIPES</h2>
+          <a href="/recipes" class="view-all-btn" title="All recipes" aria-label="View all recipes">
+            →
+          </a>
+        </div>
+        
+        <div class="recipes-grid">
+          <article class="recipe-card">
+            <a href="/recipes/baked-cod-coconut-lemon" class="recipe-link">
+              <div class="recipe-image">
+                <span class="recipe-badge">New</span>
+              </div>
+              <div class="recipe-content">
+                <h3>Baked Cod Coconut Lemon Cream</h3>
+                <p>Flaky cod baked in coconut-lemon cream for a fresh, vibrant meal ready in just half an hour.</p>
+                <div class="recipe-meta">
+                  <span>⏱️ 30 min</span>
+                  <span>🍽️ Seafood</span>
+                </div>
+              </div>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</body>
+</html>
+
+<style>
+  :global(body) {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color: #1a1a1a;
+    background: white;
+  }
+
+  main {
+    min-height: calc(100vh - 70px);
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    padding: clamp(3rem, 8vw, 6rem) 0;
+    text-align: center;
+  }
+
+  .hero-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    color: #1a1a1a;
+    line-height: 1.1;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    line-height: 1.8;
+    color: #333;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .hero-subtitle strong {
+    color: #ff6b35;
+    font-weight: 700;
+  }
+
+  .section-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 3px solid #f0f0f0;
+  }
+
+  .section-header h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #1a1a1a;
+    margin: 0;
+  }
+
+  .view-all-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: #ff6b35;
+    color: white;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .view-all-btn:hover {
+    background: #ff5722;
+    transform: scale(1.1);
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .category-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: white;
+    aspect-ratio: 4/3;
+  }
+
+  .category-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  .category-image {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .category-count {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 0.375rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .category-card h3 {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    right: 1rem;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .recipes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .recipe-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  .recipe-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  .recipe-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .recipe-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+  }
+
+  .recipe-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: #ff6b35;
+    color: white;
+    padding: 0.375rem 0.875rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .recipe-content {
+    padding: 1.5rem;
+  }
+
+  .recipe-content h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 0.75rem 0;
+    line-height: 1.4;
+    color: #1a1a1a;
+  }
+
+  .recipe-content p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #666;
+    margin: 0 0 1rem 0;
+  }
+
+  .recipe-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: #999;
+  }
+
+  .categories-section {
+    background: white;
+  }
+
+  .recipes-section {
+    background: #f8f9fa;
+  }
+
+  @media (max-width: 768px) {
+    .categories-grid,
+    .recipes-grid {
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .categories-grid,
+    .recipes-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
